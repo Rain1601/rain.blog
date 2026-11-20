@@ -62,6 +62,11 @@
   --border-dark: #78716C;
 }
 
+/* 英文访客首屏：服务端输出的是中文，React 换成英文前先藏起来（utils/language.ts） */
+html[data-lang-pending] body {
+  opacity: 0;
+}
+
 /* 切换主题时保留图标的透明度和位移动画 */
 html.theme-transition,
 html.theme-transition *,

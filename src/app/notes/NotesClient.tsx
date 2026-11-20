@@ -116,7 +116,8 @@ export default function NotesClient({ notes, isSample }: { notes: Note[]; isSamp
           year,
           months: Object.entries(byYear[year]).sort((a, b) => b[0].localeCompare(a[0])),
         })),
-      tagCounts: Object.entries(tags).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+      // 同数量按码点排序，不用 localeCompare：Node 和浏览器对中英文的排序规则不同，会导致水合不一致
+      tagCounts: Object.entries(tags).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
     };
   }, [notes]);
 

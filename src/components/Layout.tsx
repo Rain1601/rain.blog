@@ -1,14 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, createContext, useContext, useEffect, useRef } from 'react';
+import { useState, createContext, useContext, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { flushSync } from 'react-dom';
 import { usePathname } from 'next/navigation';
+import { applyLanguage, revealPage, useLanguageState, type Language } from '@/utils/language';
 import ThemeToggle from './ThemeToggle';
 import styles from './Layout.module.css';
 
-// 语言类型
-export type Language = 'zh' | 'en';
+// 语言类型（定义在 utils/language.ts，这里转导出，旧的 import 路径继续可用）
+export type { Language };
 
 // 语言上下文
 interface LanguageContextType {
@@ -118,7 +119,9 @@ async function fadePageText(root: HTMLElement, update: () => void) {
 
 export default function Layout({ children }: LayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [language, setLanguage] = useState<Language>('zh');
+  // 语言记在 <html data-lang> 上（刷新、新标签页都保留），见 utils/language.ts
+  const language = useLanguageState();
+  const setLanguage = useCallback((next: Language) => applyLanguage(next), []);
   const [readingMode, setReadingMode] = useState(false);
   const [articleTranslation, setArticleTranslation] = useState<ArticleTranslation>(null);
   const pathname = usePathname();
@@ -137,6 +140,11 @@ export default function Layout({ children }: LayoutProps) {
     if (!pathname.startsWith('/blog/')) setReadingMode(false);
   }, [pathname]);
 
+  // 英文访客首屏：React 换成英文后再把页面显示出来
+  useLayoutEffect(() => {
+    revealPage();
+  }, [language]);
+
   const isArticle = pathname.startsWith('/blog/');
   const articleId = isArticle ? pathname.slice('/blog/'.length) : null;
   const currentTranslation = articleTranslation?.sourceId === articleId ? articleTranslation : null;
@@ -148,7 +156,13 @@ export default function Layout({ children }: LayoutProps) {
   const translationControl = isArticle && (currentTranslation === null ? (
     <span className={`${styles.articleTranslation} ${styles.translationPlaceholder}`} aria-hidden="true" />
   ) : currentTranslation.targetId ? (
-    <Link href={`/blog/${currentTranslation.targetId}`} className={styles.articleTranslation} aria-label={translationLabel} title={translationLabel}>
+    <Link
+      href={`/blog/${currentTranslation.targetId}`}
+      className={styles.articleTranslation}
+      aria-label={translationLabel}
+      title={translationLabel}
+      onClick={() => setLanguage(currentTranslation.sourceLanguage === 'zh' ? 'en' : 'zh')}
+    >
       {translationMark}
     </Link>
   ) : (

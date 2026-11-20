@@ -185,9 +185,9 @@
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 1px solid var(--border-light);
-  border-radius: 4px;
-  color: var(--accent-primary);
+  border: none;
+  border-radius: 50%;
+  color: var(--text-primary);
   text-decoration: none;
   font-size: 0.75rem;
   white-space: nowrap;
@@ -196,8 +196,8 @@
 
 a.articleTranslation:hover {
   color: var(--accent-primary);
-  border-color: var(--accent-primary);
-  background: var(--accent-lighter);
+  background: var(--bg-secondary);
+  text-decoration: none;
 }
 
 a.articleTranslation:active { transform: scale(0.96); }
@@ -241,6 +241,31 @@ a.articleTranslation:active { transform: scale(0.96); }
   pointer-events: none;
 }
 
+/* 阅读模式：语言按钮不只是隐藏，而是收起宽度并抵消右侧间距，剩下的按钮间距保持均匀 */
+.rightSection .languageToggle {
+  max-width: 80px;
+  overflow: hidden;
+  transition: opacity 0.18s ease-out, visibility 0.18s, max-width 0.28s cubic-bezier(0.22, 0.61, 0.36, 1), margin 0.28s cubic-bezier(0.22, 0.61, 0.36, 1), padding 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.navbarReading .rightSection .languageToggle {
+  max-width: 0;
+  padding: 0;
+  margin-right: calc(-1 * var(--spacing-md));
+}
+
+/* 阅读时其余按钮退到背景里，鼠标移到导航栏上再恢复；当前激活的阅读按钮保持清晰 */
+.navbarReading .articleTranslation,
+.navbarReading .themeToggle {
+  opacity: 0.55;
+}
+
+.navbarReading:hover .articleTranslation,
+.navbarReading:hover .themeToggle,
+.navbarReading :focus-visible {
+  opacity: 1;
+}
+
 /* 白天 / 黑夜切换：两个图标叠在一起，当前的那个转入，另一个转出 */
 .themeToggle {
   position: relative;
@@ -255,7 +280,7 @@ a.articleTranslation:active { transform: scale(0.96); }
   background: none;
   color: var(--text-primary);
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, opacity 0.18s ease-out;
 }
 
 .themeToggle:hover {
@@ -289,19 +314,24 @@ a.articleTranslation:active { transform: scale(0.96); }
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 1px solid transparent;
+  border: none;
   border-radius: 50%;
   background: transparent;
   color: var(--text-primary);
   cursor: pointer;
-  transition: color 0.18s ease-out, border-color 0.18s ease-out, background-color 0.18s ease-out;
+  transition: color 0.18s ease-out, background-color 0.18s ease-out;
 }
 
-.readingButton:hover,
-.readingButtonActive {
+.readingButton:hover {
   color: var(--accent-primary);
-  border-color: var(--border-medium);
-  background: var(--accent-lighter);
+  background: var(--bg-secondary);
+}
+
+/* 激活：只用颜色和一圈浅橙底表示，不加描边，和其他按钮同一形状 */
+.readingButtonActive,
+.readingButtonActive:hover {
+  color: var(--accent-primary);
+  background: var(--accent-light);
 }
 
 @media (prefers-reduced-motion: reduce) {

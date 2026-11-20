@@ -1,6 +1,7 @@
 import { githubAPI } from '@/utils/github';
 import { withSampleNotes } from '@/content/notes/sample';
 import { clip, firstSentence, plainText } from '@/utils/text';
+import { groupTranslations } from '@/utils/translations';
 import HomeClient, { HomeItem } from './HomeClient';
 
 // 首页：左侧个人信息，右侧全部文章与随笔。5 分钟重新生成，后台发布后立即失效
@@ -20,11 +21,17 @@ export default async function HomePage() {
   const { notes } = withSampleNotes(rawNotes);
 
   const items: HomeItem[] = [
-    ...feed.posts.map((post) => ({
+    // 互译的中英两篇只算一篇：中文界面显示中文版，英文界面换成英文版
+    ...groupTranslations(feed.posts).map(({ primary: post, english }) => ({
       kind: 'article' as const,
       key: `a-${post.id}`,
       title: post.title,
       excerpt: clip(post.summary || plainText(post.content), 120),
+      english: english ? {
+        title: english.title,
+        excerpt: clip(english.summary || plainText(english.content), 120),
+        href: `/blog/${english.id}`,
+      } : undefined,
       date: post.date,
       href: `/blog/${post.id}`,
     })),

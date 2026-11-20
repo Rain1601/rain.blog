@@ -12,6 +12,8 @@ export interface ArticleCard {
   date: string;
   excerpt: string;
   topics: string[];
+  /** 英文译文；英文界面下整张卡片换成它 */
+  english?: { id: string; title: string; excerpt: string; topics: string[] };
 }
 
 /** 精选「书」里放最新的几篇 */
@@ -190,8 +192,14 @@ function FeaturedBook({ articles, t }: { articles: ArticleCard[]; t: (typeof tra
   );
 }
 
-export default function ArticlesClient({ articles }: { articles: ArticleCard[] }) {
+export default function ArticlesClient({ articles: sourceArticles }: { articles: ArticleCard[] }) {
   const { language } = useLanguage();
+  const articles = useMemo(
+    () => (language === 'en'
+      ? sourceArticles.map((a) => (a.english ? { ...a, ...a.english, english: undefined } : a))
+      : sourceArticles),
+    [sourceArticles, language],
+  );
   const t = translations[language];
   const [topic, setTopic] = useState('');
   const [query, setQuery] = useState('');
@@ -199,7 +207,8 @@ export default function ArticlesClient({ articles }: { articles: ArticleCard[] }
   const topicCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const a of articles) for (const tp of a.topics) counts[tp] = (counts[tp] ?? 0) + 1;
-    return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    // 同数量按码点排序，不用 localeCompare：Node 和浏览器对中英文的排序规则不同，会导致水合不一致
+    return Object.entries(counts).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   }, [articles]);
 
   // 主题 + 搜索（标题、摘要、主题）一起筛

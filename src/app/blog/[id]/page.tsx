@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { githubAPI } from '@/utils/github';
+import { findTranslation, groupTranslations } from '@/utils/translations';
 import { clip, plainText } from '@/utils/text';
 import PostClient from './PostClient';
 
@@ -35,15 +36,16 @@ export default async function BlogPostPage({ params }: Params) {
   if (idx < 0) notFound();
 
   const post = posts[idx];
-  const next = posts[idx + 1];
-  const index = posts.map((p) => ({ id: p.id, title: p.title, year: p.year }));
-  const translation = post.language && post.translationPath
-    ? posts.find((p) =>
-        p.path === post.translationPath &&
-        p.translationPath === post.path &&
-        p.language && p.language !== post.language
-      )
-    : undefined;
+  const translation = findTranslation(post, posts);
+  // 目录和「下一篇」里互译的两篇只算一篇，并选和当前文章同一语言的版本
+  const groups = groupTranslations(posts);
+  const pick = (g: (typeof groups)[number]) => (post.language === 'en' ? g.english ?? g.primary : g.primary);
+  const index = groups.map((g) => {
+    const p = g.primary.id === post.id || g.english?.id === post.id ? post : pick(g);
+    return { id: p.id, title: p.title, year: p.year };
+  });
+  const groupIdx = groups.findIndex((g) => g.primary.id === post.id || g.english?.id === post.id);
+  const next = groups[groupIdx + 1] ? pick(groups[groupIdx + 1]) : undefined;
 
   return (
     <PostClient

@@ -61,7 +61,9 @@ Standalone `.html` files in `public/` (`hero-*-demo.html`, `logos-*.html`, etc.)
 
 ### Key Components
 
-- `Layout.tsx` — Main layout with bilingual (zh/en) context, dynamic navbar, mobile drawer. Pages read the language with `useLanguage()` from `@/components/Layout` and usually keep a local `translations = { zh, en }` object.
+- `Layout.tsx` — Main layout with bilingual (zh/en) context, dynamic navbar, mobile drawer. Pages read the language with `useLanguage()` from `@/components/Layout` and usually keep a local `translations = { zh, en }` object. The language lives on `<html data-lang lang>` like the theme (`src/utils/language.ts`): `LANGUAGE_INIT_SCRIPT` sets it before paint from `localStorage.language` or the browser language (Chinese if the first preference is `zh*`, otherwise English). The server always renders Chinese, so for English visitors the script hides the body (`html[data-lang-pending]`) until React has switched to English (1.5s fallback). The language button only switches the UI; it never changes which article is shown (the translation button next to it does that, and also switches the UI language).
+- **Article translations**: two posts whose front matter points at each other via `translationPath` with different `lang` are one article in every list (homepage, `/articles`, the post sidebar index and "next"); `groupTranslations()` / `findTranslation()` in `src/utils/translations.ts`. Lists render the Chinese version and swap in the English one when the UI is English.
+- **Hydration**: client components rendered on the server must not sort with `localeCompare` (Node and browsers order mixed Chinese/English differently); compare by code point instead. A hydration error re-renders the whole document and wipes the `data-theme` / `data-lang` attributes.
 - `MarkdownRenderer.tsx` — Custom markdown-to-React parser (does not use react-markdown for GitHub posts)
 - `CodeBlock.tsx` — Syntax highlighting with Prism, collapsible code blocks
 - `TableOfContents.tsx` — Auto-generated from headings, scroll-tracking, mobile floating button

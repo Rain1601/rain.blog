@@ -12,7 +12,8 @@ export interface HomeItem {
   key: string;
   title: string;
   excerpt: string;
-  english?: { title: string; excerpt: string };
+  /** 英文界面下替换的内容；文章有英文译文时 href 指向英文版 */
+  english?: { title: string; excerpt: string; href?: string };
   /** YYYY-MM-DD，部分旧文章只有 YYYY-MM */
   date: string;
   href: string;
