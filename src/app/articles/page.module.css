@@ -186,6 +186,11 @@
   margin: 0;
 }
 
+.titleMark {
+  margin-left: 0.75rem;
+  vertical-align: -0.12em;
+}
+
 .desc {
   margin-top: 0.875rem;
   font-size: 1.0625rem;

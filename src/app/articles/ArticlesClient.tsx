@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/components/Layout';
+import ArticlesMark from './ArticlesMark';
 import styles from './page.module.css';
 
 export interface ArticleCard {
@@ -287,7 +288,10 @@ export default function ArticlesClient({ articles: sourceArticles }: { articles:
       <main className={styles.main}>
         <header className={styles.hero}>
           <div>
-            <h1 className={styles.title}>{t.title}</h1>
+            <h1 className={styles.title}>
+              {t.title}
+              <ArticlesMark className={styles.titleMark} />
+            </h1>
             <p className={styles.desc}>{t.desc}</p>
           </div>
           <div className={styles.searchBox}>

@@ -1,0 +1,73 @@
+/* 文章页动态插画：翻页的书。一个 --loop 循环：
+   停留 → 右页绕书脊翻到左边 → 新一页的字迹写出 → 翻过去的那页淡去，再翻下一页 */
+.mark {
+  display: inline-block;
+  width: 56px;
+  height: 56px;
+  overflow: visible;
+  color: var(--text-primary);
+  --mark-accent: var(--accent-primary, #D97149);
+  --loop: 5s;
+}
+
+.page,
+.spine,
+.flipPage {
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.flipPage { fill: var(--bg-primary, #FAF8F4); }
+
+.text {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.ribbon {
+  stroke: var(--mark-accent);
+  fill: var(--mark-accent);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+/* 翻页：以书脊 x=32 为轴 */
+.flip {
+  transform-box: view-box;
+  transform-origin: 32px 0;
+  animation: flip var(--loop) linear 0.8s infinite backwards;
+}
+
+@keyframes flip {
+  0%, 28% { transform: scaleX(1); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0, 0.45, 1); }
+  52% { transform: scaleX(-1); opacity: 1; }
+  78% { transform: scaleX(-1); opacity: 1; animation-timing-function: ease-in; }
+  88% { transform: scaleX(-1); opacity: 0; }
+  /* 看不见的时候回到右边，再淡入成为下一张要翻的页 */
+  89% { transform: scaleX(1); opacity: 0; animation-timing-function: ease-out; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+
+/* 新一页的字迹：翻页露出后一笔笔写出 */
+.rText {
+  stroke-dasharray: 1;
+  animation: write var(--loop) linear 0.8s infinite backwards;
+}
+.rText2 { animation-name: write2; }
+
+@keyframes write {
+  0%, 50% { stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+  62%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes write2 {
+  0%, 60% { stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+  70%, 100% { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip, .rText { animation: none; }
+  .rText { stroke-dashoffset: 0; }
+}

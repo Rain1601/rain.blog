@@ -186,6 +186,11 @@
   letter-spacing: 0.04em;
 }
 
+.titleMark {
+  margin-left: 0.6rem;
+  vertical-align: -0.3em;
+}
+
 .subtitle {
   color: var(--text-muted);
   font-size: 0.875rem;

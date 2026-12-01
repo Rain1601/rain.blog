@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Note } from '@/utils/github';
 import { useLanguage } from '@/components/Layout';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
+import NotesMark from './NotesMark';
 import styles from './page.module.css';
 
 const translations = {
@@ -149,6 +150,7 @@ export default function NotesClient({ notes, isSample }: { notes: Note[]; isSamp
             <h1 className={styles.title}>
               {t.title}
               {language === 'zh' && <span className={styles.titleEn}>Notes</span>}
+              <NotesMark className={styles.titleMark} />
             </h1>
             <p className={styles.subtitle}>
               {t.subtitle}
