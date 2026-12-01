@@ -1,5 +1,4 @@
-/* 文章页动态插画：翻页的书。一个 --loop 循环：
-   停留 → 右页绕书脊翻到左边 → 新一页的字迹写出 → 翻过去的那页淡去，再翻下一页 */
+/* 文章页标题旁的动态插画：批注。颜色跟随 --text-primary，强调色用 --accent-primary */
 .mark {
   display: inline-block;
   width: 56px;
@@ -8,66 +7,80 @@
   color: var(--text-primary);
   --mark-accent: var(--accent-primary, #D97149);
   --loop: 5s;
+  --loop-delay: 1.2s;
 }
 
-.page,
-.spine,
-.flipPage {
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.flipPage { fill: var(--bg-primary, #FAF8F4); }
+/* ---- 通用笔触 ---- */
+.s { stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.thin { stroke-width: 1.6; }
+.accent { stroke: var(--mark-accent); }
+.faintStroke { opacity: 0.45; }
 
-.text {
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  opacity: 0.55;
-}
-
-.ribbon {
-  stroke: var(--mark-accent);
-  fill: var(--mark-accent);
-  stroke-width: 1.4;
-  stroke-linejoin: round;
-}
-
-/* 翻页：以书脊 x=32 为轴 */
-.flip {
-  transform-box: view-box;
-  transform-origin: 32px 0;
-  animation: flip var(--loop) linear 0.8s infinite backwards;
-}
-
-@keyframes flip {
-  0%, 28% { transform: scaleX(1); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0, 0.45, 1); }
-  52% { transform: scaleX(-1); opacity: 1; }
-  78% { transform: scaleX(-1); opacity: 1; animation-timing-function: ease-in; }
-  88% { transform: scaleX(-1); opacity: 0; }
-  /* 看不见的时候回到右边，再淡入成为下一张要翻的页 */
-  89% { transform: scaleX(1); opacity: 0; animation-timing-function: ease-out; }
-  100% { transform: scaleX(1); opacity: 1; }
-}
-
-/* 新一页的字迹：翻页露出后一笔笔写出 */
-.rText {
+/* 进场时按 --d 依次画出一次 */
+.draw {
   stroke-dasharray: 1;
-  animation: write var(--loop) linear 0.8s infinite backwards;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: draw 0.6s cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0s) forwards;
 }
-.rText2 { animation-name: write2; }
+.ghost {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: drawGhost 0.4s ease var(--d, 0s) forwards;
+}
+@keyframes draw { 0% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes drawGhost { 0% { opacity: 0.4; } 100% { opacity: 0.4; stroke-dashoffset: 0; } }
 
-@keyframes write {
-  0%, 50% { stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
-  62%, 100% { stroke-dashoffset: 0; }
+/* 跟着循环反复写出、淡去的笔画；各自的关键帧决定什么时候写 */
+.loop {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation-duration: var(--loop);
+  animation-delay: var(--loop-delay);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+  animation-fill-mode: backwards;
 }
-@keyframes write2 {
-  0%, 60% { stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
-  70%, 100% { stroke-dashoffset: 0; }
+
+/* ================= 文章 C：批注 ================= */
+.hl {
+  stroke: var(--mark-accent);
+  stroke-width: 5.4;
+  stroke-linecap: round;
+}
+.a1 { animation-name: a1; }
+.a2 { animation-name: a2; }
+.a3 { animation-name: a3; }
+.a4 { animation-name: a4; }
+@keyframes a1 {
+  0%, 4% { opacity: 0; stroke-dashoffset: 1; }
+  4.1% { opacity: 0.3; stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+  18%, 82% { opacity: 0.3; stroke-dashoffset: 0; }
+  92%, 100% { opacity: 0; stroke-dashoffset: 0; }
+}
+@keyframes a2 {
+  0%, 22% { opacity: 0; stroke-dashoffset: 1; }
+  22.1% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+  34%, 82% { opacity: 1; stroke-dashoffset: 0; }
+  92%, 100% { opacity: 0; stroke-dashoffset: 0; }
+}
+@keyframes a3 {
+  0%, 36% { opacity: 0; stroke-dashoffset: 1; }
+  36.1% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: ease-out; }
+  42%, 82% { opacity: 1; stroke-dashoffset: 0; }
+  92%, 100% { opacity: 0; stroke-dashoffset: 0; }
+}
+@keyframes a4 {
+  0%, 43% { opacity: 0; stroke-dashoffset: 1; }
+  43.1% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+  58%, 82% { opacity: 1; stroke-dashoffset: 0; }
+  92%, 100% { opacity: 0; stroke-dashoffset: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flip, .rText { animation: none; }
-  .rText { stroke-dashoffset: 0; }
+  .draw, .ghost, .loop { animation: none; }
+  .draw, .loop { opacity: 1; stroke-dashoffset: 0; }
+  .hl { opacity: 0.3; }
 }

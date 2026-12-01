@@ -1,95 +1,83 @@
-/* 随笔页动态插画：便笺 + 写字的笔。一个 --loop 循环：
-   笔依次写下三行 → 抬笔停留 → 字迹淡去 → 笔回到起点，再写一遍 */
+/* 随笔页标题旁的动态插画：图钉便利贴。颜色跟随 --text-primary，强调色用 --accent-primary */
 .mark {
   display: inline-block;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   overflow: visible;
   color: var(--text-primary);
   --mark-accent: var(--accent-primary, #D97149);
-  --loop: 7s;
+  --loop: 5s;
+  --loop-delay: 1.2s;
 }
 
-.stroke {
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* ---- 通用笔触 ---- */
+.s { stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.thin { stroke-width: 1.6; }
+.accent { stroke: var(--mark-accent); }
+.faintStroke { opacity: 0.45; }
+
+/* 进场时按 --d 依次画出一次 */
+.draw {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  /* 圆角线帽在长度为 0 时也会画出一个点，开始画之前先隐藏 */
   opacity: 0;
+  animation: draw 0.6s cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0s) forwards;
 }
-
-/* 便笺只在进场时画一次 */
-.paper { animation: draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
-.fold { animation: draw 0.4s cubic-bezier(0.65, 0, 0.35, 1) 0.75s forwards; }
-
+.ghost {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: drawGhost 0.4s ease var(--d, 0s) forwards;
+}
 @keyframes draw { 0% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes drawGhost { 0% { opacity: 0.4; } 100% { opacity: 0.4; stroke-dashoffset: 0; } }
 
-/* 字迹：跟笔同一个循环，笔走到哪儿线就画到哪儿 */
-.ink {
-  stroke-width: 2;
+/* 跟着循环反复写出、淡去的笔画；各自的关键帧决定什么时候写 */
+.loop {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
   animation-duration: var(--loop);
-  animation-delay: 1s;
+  animation-delay: var(--loop-delay);
   animation-iteration-count: infinite;
   animation-timing-function: linear;
   animation-fill-mode: backwards;
 }
-.l3 { stroke: var(--mark-accent); }
 
-.l1 { animation-name: line1; }
-.l2 { animation-name: line2; }
-.l3 { animation-name: line3; }
+/* ================= 随笔 C：图钉便利贴 ================= */
+.sway {
+  transform-box: view-box;
+  transform-origin: 32px 13px;
+  animation: sway 3.6s ease-in-out infinite alternate;
+}
+@keyframes sway { from { transform: rotate(-2.6deg); } to { transform: rotate(2.6deg); } }
+.sticky { fill: rgba(217, 113, 73, 0.1); }
+.pinHead { fill: var(--mark-accent); stroke: var(--mark-accent); stroke-width: 1.4; }
+.pinNeedle { stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; opacity: 0.6; }
 
-@keyframes line1 {
-  0%, 5% { opacity: 0; stroke-dashoffset: 1; }
-  5.1% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
-  19%, 80% { opacity: 1; stroke-dashoffset: 0; }
+.w1 { animation-name: w1; }
+.w2 { animation-name: w2; }
+.w3 { animation-name: w3; }
+@keyframes w1 {
+  0%, 4% { opacity: 0; stroke-dashoffset: 1; }
+  4.1% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+  24%, 80% { opacity: 1; stroke-dashoffset: 0; }
   90%, 100% { opacity: 0; stroke-dashoffset: 0; }
 }
-@keyframes line2 {
-  0%, 24% { opacity: 0; stroke-dashoffset: 1; }
-  24.1% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+@keyframes w2 {
+  0%, 27% { opacity: 0; stroke-dashoffset: 1; }
+  27.1% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
   38%, 80% { opacity: 1; stroke-dashoffset: 0; }
   90%, 100% { opacity: 0; stroke-dashoffset: 0; }
 }
-@keyframes line3 {
-  0%, 43% { opacity: 0; stroke-dashoffset: 1; }
-  43.1% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+@keyframes w3 {
+  0%, 41% { opacity: 0; stroke-dashoffset: 1; }
+  41.1% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
   52%, 80% { opacity: 1; stroke-dashoffset: 0; }
   90%, 100% { opacity: 0; stroke-dashoffset: 0; }
 }
 
-/* 笔：位移单位是 viewBox 坐标 */
-.pen {
-  animation: penMove var(--loop) linear 1s infinite backwards;
-}
-.penBody {
-  fill: var(--bg-primary, #FAF8F4);
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-.penLine { stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
-
-@keyframes penMove {
-  0% { transform: translate(40px, 50px); opacity: 0; animation-timing-function: ease-out; }
-  5% { transform: translate(20px, 25px); opacity: 1; animation-timing-function: ease-in-out; }
-  12% { transform: translate(32px, 24.4px); animation-timing-function: ease-in-out; }
-  19% { transform: translate(44px, 24.4px); animation-timing-function: ease-in-out; }
-  24% { transform: translate(20px, 33px); animation-timing-function: ease-in-out; }
-  31% { transform: translate(31.4px, 32.6px); animation-timing-function: ease-in-out; }
-  38% { transform: translate(43.6px, 32.6px); animation-timing-function: ease-in-out; }
-  43% { transform: translate(20px, 41px); animation-timing-function: ease-in-out; }
-  52% { transform: translate(36px, 40.6px); animation-timing-function: ease-in-out; }
-  /* 写完抬笔，靠在纸边停一会儿 */
-  60%, 80% { transform: translate(44px, 48px); opacity: 1; animation-timing-function: ease-in; }
-  90%, 100% { transform: translate(44px, 52px); opacity: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .paper, .fold, .ink, .pen { animation: none; }
-  .stroke { opacity: 1; stroke-dashoffset: 0; }
-  .pen { transform: translate(44px, 48px); }
+  .draw, .ghost, .loop, .sway { animation: none; }
+  .draw, .loop { opacity: 1; stroke-dashoffset: 0; }
 }

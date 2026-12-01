@@ -1,30 +1,34 @@
-import styles from './ArticlesMark.module.css';
+'use client';
+
+import { useSketchFilter } from '@/components/SketchFilter';
+import s from './ArticlesMark.module.css';
+
+const d = (delay: string) => ({ ['--d' as string]: delay });
 
 /**
- * 文章页的动态插画：一本摊开的书，右页反复翻过去，翻完后新的一页上字迹重新写出。
- * 线条颜色跟随 --text-primary，白天黑夜都适用；减少动态效果时显示静止的书。
+ * 文章页标题旁的动态插画：批注。
+ * 一页文字：荧光笔划过一行，圈出一个词，再拉一条线到页边写批注，停一会儿后淡去重来
+ * （呼应文章页右侧的批注栏）。线条叠了一层抖动滤镜，颜色跟随 --text-primary。
  */
 export default function ArticlesMark({ className = '' }: { className?: string }) {
+  const { id, filter } = useSketchFilter();
   return (
-    <svg className={`${styles.mark} ${className}`} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      {/* 书的两页（带一点手抖的弧线） */}
-      <path className={styles.page} d="M32 20.4 C26.4 16.2, 16.6 15.6, 8.2 17.8 C8.4 28, 7.9 38, 8.1 47.8 C16.4 45.8, 26 46.2, 32 50.2" />
-      <path className={styles.page} d="M32 20.4 C37.6 16.2, 47.4 15.6, 55.8 17.8 C55.6 28, 56.1 38, 55.9 47.8 C47.6 45.8, 38 46.2, 32 50.2 Z" />
-      <path className={styles.spine} d="M32 20.4 C32.2 30, 31.8 40, 32 50.2" />
-
-      {/* 左页字迹 */}
-      <path className={styles.text} d="M13 25.2 C17 24, 22 24.2, 27.4 25.6 M13 31.2 C17.4 30.2, 22 30.4, 27.4 31.6 M13 37.2 C16 36.4, 19 36.6, 22 37.4" />
-      {/* 右页字迹：翻页后重新写出 */}
-      <path className={`${styles.text} ${styles.rText}`} pathLength={1} d="M36.6 25.6 C42 24.2, 47 24, 51 25.2" />
-      <path className={`${styles.text} ${styles.rText} ${styles.rText2}`} pathLength={1} d="M36.6 31.6 C40 30.6, 43.4 30.6, 46.4 31" />
-
-      {/* 书签丝带 */}
-      <path className={styles.ribbon} d="M47 17.2 L47 31 L49.4 28.6 L51.8 31 L51.8 16.9" />
-
-      {/* 正在翻动的那一页：以书脊为轴横向翻转 */}
-      <g className={styles.flip}>
-        <path className={styles.flipPage} d="M32 20.4 C37.6 16.2, 47.4 15.6, 55.8 17.8 C55.6 28, 56.1 38, 55.9 47.8 C47.6 45.8, 38 46.2, 32 50.2 Z" />
-        <path className={styles.text} d="M36.6 25.6 C42 24.2, 47 24, 51 25.2 M36.6 31.6 C40 30.6, 44 30.4, 51 31.4 M36.6 37.6 C40 36.8, 43 36.8, 46 37.2" />
+    <svg className={`${s.mark} ${className}`} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      {filter}
+      <g filter={`url(#${id})`}>
+        <path className={`${s.s} ${s.draw}`} pathLength={1} style={d('0s')} d="M10.4 9.6 C20 8.8, 32 9.8, 44.4 9 M43.2 7.8 C43.6 24, 42.8 42, 43.4 57.8 C32 57.2, 20 58, 11.6 57.2 C12.2 42, 11.4 24, 12 8.2" />
+        <path className={`${s.hl} ${s.loop} ${s.a1}`} pathLength={1} d="M16.4 24.6 C22 24, 30 25.2, 38.4 24.4" />
+        <g>
+          <path className={`${s.s} ${s.thin} ${s.draw}`} pathLength={1} style={d('0.4s')} d="M16.6 18 C21 17.2, 26 18.6, 30 17.8 S36.6 18.4, 38.2 17.8" />
+          <path className={`${s.s} ${s.thin} ${s.draw}`} pathLength={1} style={d('0.5s')} d="M16.6 24.6 C21 23.8, 26 25.2, 30 24.4 S36.6 25, 38.2 24.4" />
+          <path className={`${s.s} ${s.thin} ${s.draw}`} pathLength={1} style={d('0.6s')} d="M16.6 31.2 C20 30.4, 23 31.6, 26 31 M29.6 31 C31.6 30.4, 33.6 31.4, 35.6 30.8" />
+          <path className={`${s.s} ${s.thin} ${s.draw}`} pathLength={1} style={d('0.7s')} d="M16.6 37.8 C21 37, 26 38.4, 30 37.6 S36.6 38.2, 38.2 37.6" />
+          <path className={`${s.s} ${s.thin} ${s.draw}`} pathLength={1} style={d('0.8s')} d="M16.6 44.4 C20 43.6, 24 44.8, 28 44" />
+        </g>
+        {/* 圈词 + 引线 + 页边的批注 */}
+        <path className={`${s.s} ${s.thin} ${s.accent} ${s.loop} ${s.a2}`} pathLength={1} d="M31 28.2 C34.6 27.4, 38.4 28.6, 38 31.2 C37.6 33.8, 32.6 34.4, 29.4 33.4 C26.8 32.4, 27.4 29, 31.4 28" />
+        <path className={`${s.s} ${s.thin} ${s.accent} ${s.loop} ${s.a3}`} pathLength={1} d="M38.6 30 C43 28.4, 47 25.6, 50.4 22.6" />
+        <path className={`${s.s} ${s.thin} ${s.accent} ${s.loop} ${s.a4}`} pathLength={1} d="M48.6 17.6 C49.8 15.6, 51.2 15.8, 51 17.4 C50.8 18.6, 52.8 18, 54 16.6 C55 15.6, 56 16.4, 55.6 17.6 C55.4 18.4, 57 18, 58.4 17.2 M49.4 12.6 C51.6 12, 54 12.4, 56.2 11.8" />
       </g>
     </svg>
   );

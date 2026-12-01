@@ -149,7 +149,6 @@ export default function NotesClient({ notes, isSample }: { notes: Note[]; isSamp
           <header className={styles.header}>
             <h1 className={styles.title}>
               {t.title}
-              {language === 'zh' && <span className={styles.titleEn}>Notes</span>}
               <NotesMark className={styles.titleMark} />
             </h1>
             <p className={styles.subtitle}>
