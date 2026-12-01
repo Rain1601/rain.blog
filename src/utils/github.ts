@@ -2,13 +2,6 @@ import { parseNoteMarkdown } from './notes-format';
 import { CONTENT_CACHE_TAG } from './content-cache';
 import { AboutContent, DEFAULT_ABOUT, normalizeAbout } from '@/content/about/default';
 
-// 公开文章及其展示顺序；新增译文时将两种语言相邻列在这里。
-const PUBLISHED_POST_PATHS = [
-  'posts/2026/01/2026-01-11-effective-harnesses-for-long-running-agents-anthropic-zh/index.md',
-  'posts/2026/01/2026-01-11-effective-harnesses-for-long-running-agents-anthropic/index.md',
-];
-const publishedPostOrder = new Map(PUBLISHED_POST_PATHS.map((path, index) => [path, index]));
-
 export interface GitHubFile {
   name: string;
   path: string;
@@ -203,11 +196,16 @@ class GitHubAPI {
   }
 
   /**
-   * 从文件名提取标题（作为备用）
+   * 从文件名或路径提取标题（作为备用）
    */
-  private extractTitleFromFilename(filename: string): string {
-    // 移除文件扩展名
-    return filename.replace(/\.(md|mdx)$/, '');
+  private extractTitleFromFilename(filename: string, filePath?: string): string {
+    const base = filename.replace(/\.(md|mdx)$/, '');
+    if (base.toLowerCase() === 'index' && filePath) {
+      const parts = filePath.split('/');
+      const folder = parts.length >= 2 ? parts[parts.length - 2] : base;
+      return folder.replace(/^\d{4}-\d{2}-\d{2}-/, '') || folder;
+    }
+    return base;
   }
 
   /**
@@ -223,6 +221,7 @@ class GitHubAPI {
     summary?: string;
     language?: 'en' | 'zh';
     translationPath?: string;
+    draft?: boolean;
     contentWithoutFrontMatter: string;
   } {
     const frontMatterRegex = /^---\s*\n([\s\S]*?)\n---\s*\n/;
@@ -275,6 +274,9 @@ class GitHubAPI {
       throw new Error(`无效的译文路径: ${translationPath}`);
     }
 
+    const draftRaw = typeof metadata.draft === 'string' ? metadata.draft.toLowerCase() : '';
+    const draft = draftRaw === 'true' || draftRaw === 'yes' || draftRaw === '1';
+
     return {
       title: typeof metadata.title === 'string' ? metadata.title : undefined,
       date: typeof metadata.date === 'string' ? metadata.date : undefined,
@@ -285,6 +287,7 @@ class GitHubAPI {
       summary: typeof metadata.summary === 'string' ? metadata.summary : undefined,
       language,
       translationPath,
+      draft,
       contentWithoutFrontMatter
     };
   }
@@ -378,7 +381,7 @@ GITHUB_TOKEN=your_token_here
    */
   async getAllPosts(): Promise<BlogPost[]> {
     try {
-      const files = (await this.getAllFiles()).filter(file => publishedPostOrder.has(file.path));
+      const files = await this.getAllFiles();
 
       // 并发拉取所有文件内容（替代原本串行的 for-await）
       const results = await Promise.all(
@@ -397,8 +400,13 @@ GITHUB_TOKEN=your_token_here
               categories,
               summary,
               language,
-              translationPath
+              translationPath,
+              draft
             } = this.parseFrontMatter(rawContent);
+
+            if (draft) {
+              return null;
+            }
 
             // 决定使用的标题和日期
             let title: string;
@@ -425,7 +433,7 @@ GITHUB_TOKEN=your_token_here
               }
             } else {
               // 没有front matter，使用原来的逻辑
-              title = this.extractTitleFromFilename(file.name);
+              title = this.extractTitleFromFilename(file.name, file.path);
               date = `${year}-${month}`;
             }
 
@@ -457,7 +465,22 @@ GITHUB_TOKEN=your_token_here
 
       const posts = results.filter((p): p is BlogPost => p !== null);
 
-      posts.sort((a, b) => publishedPostOrder.get(a.path)! - publishedPostOrder.get(b.path)!);
+      const dateScore = (p: BlogPost): number => {
+        const parsed = Date.parse(p.date);
+        if (!Number.isNaN(parsed)) return parsed;
+        const folderDate = p.path.match(/(\d{4}-\d{2}-\d{2})/)?.[1];
+        if (folderDate) {
+          const t = Date.parse(folderDate);
+          if (!Number.isNaN(t)) return t;
+        }
+        return Date.parse(`${p.year}-${p.month}-01`) || 0;
+      };
+
+      posts.sort((a, b) => {
+        const diff = dateScore(b) - dateScore(a);
+        if (diff !== 0) return diff;
+        return a.path.localeCompare(b.path);
+      });
 
       return posts;
     } catch (error) {
