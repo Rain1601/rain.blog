@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { LANGUAGE_STORAGE_KEY } from './init-scripts';
 
 /**
  * 界面语言（中文 / 英文）。和主题一样，真正的状态在 <html> 上：
@@ -15,13 +16,10 @@ import { useSyncExternalStore } from 'react';
 
 export type Language = 'zh' | 'en';
 
-export const LANGUAGE_STORAGE_KEY = 'language';
+export { LANGUAGE_STORAGE_KEY };
 const LANGUAGE_CHANGE_EVENT = 'rain:languagechange';
 
 const HTML_LANG: Record<Language, string> = { zh: 'zh-CN', en: 'en' };
-
-/** 内联在 <head> 里、在页面绘制前执行（不能依赖任何打包代码） */
-export const LANGUAGE_INIT_SCRIPT = `(function(){var d=document.documentElement,l;try{l=localStorage.getItem('${LANGUAGE_STORAGE_KEY}')}catch(e){}if(l!=='zh'&&l!=='en'){var p=(navigator.languages&&navigator.languages[0])||navigator.language||'';l=/^zh/i.test(p)?'zh':'en'}d.setAttribute('data-lang',l);d.setAttribute('lang',l==='zh'?'zh-CN':'en');if(l!=='zh'){d.setAttribute('data-lang-pending','');setTimeout(function(){d.removeAttribute('data-lang-pending')},1500)}})();`;
 
 export function getLanguage(): Language {
   return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'zh';

@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import Layout from '@/components/Layout';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { THEME_INIT_SCRIPT } from '@/utils/theme';
-import { LANGUAGE_INIT_SCRIPT } from '@/utils/language';
+import { THEME_INIT_SCRIPT, LANGUAGE_INIT_SCRIPT } from '@/utils/init-scripts';
 
 export const metadata: Metadata = {
   title: "Rain's Blog",

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { applyTheme, hasStoredTheme, useTheme } from '@/utils/theme';
+import { applyTheme, hasStoredTheme, resolvePreferredTheme, useTheme } from '@/utils/theme';
 import styles from './Layout.module.css';
 
 /** 白天 / 黑夜切换按钮：当前是白天显示月亮（点了变黑夜），黑夜显示太阳 */
@@ -11,8 +11,12 @@ export default function ThemeToggle({ language, className }: { language: 'zh' | 
   const label =
     language === 'zh' ? (isDark ? '切换到白天' : '切换到黑夜') : isDark ? 'Switch to light' : 'Switch to dark';
 
-  // 没手动选过时跟随系统：系统切换深浅色，网站跟着变
+  // 挂载时兜底同步一次主题（避免水合或路由切换导致 <html data-theme> 丢失），并监听系统主题变化
   useEffect(() => {
+    const preferred = resolvePreferredTheme();
+    if (document.documentElement.getAttribute('data-theme') !== preferred) {
+      document.documentElement.setAttribute('data-theme', preferred);
+    }
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const onChange = (e: MediaQueryListEvent) => {
       if (!hasStoredTheme()) applyTheme(e.matches ? 'dark' : 'light', false);
