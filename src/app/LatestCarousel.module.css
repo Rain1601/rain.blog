@@ -22,10 +22,8 @@
 }
 .slide:hover { text-decoration: none; }
 
-/* 像往上滚动：已看过的在上面，还没到的在下面 */
-.current { transform: translateY(0); opacity: 1; }
-.before { transform: translateY(-40%); opacity: 0; }
-.after { transform: translateY(40%); opacity: 0; }
+/* 位置由行内 transform 决定；滚轮滚动时跟手（不要过渡），停下吸附时再用过渡 */
+.scrolling .slide { transition: none; }
 
 .meta {
   display: flex;
