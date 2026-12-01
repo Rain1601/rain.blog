@@ -69,6 +69,37 @@ interface ArticleComment {
   excerpt: string;
 }
 
+interface CommentTurn {
+  role: 'user' | 'muses';
+  text: string;
+}
+
+/** Parse Muses exported multi-turn annotations ("Q → Muses: A → Q2 → Muses: A2") into structured turns. */
+function parseCommentTurns(raw: string): CommentTurn[] | null {
+  const hasThreadSeparator = raw.includes(' → ') || raw.includes(' | ');
+  const startsWithMuses = /^Muses:\s*/i.test(raw.trim());
+  if (!hasThreadSeparator && !startsWithMuses) return null;
+
+  const segments = raw
+    .split(/\s*(?:→|\|)\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (segments.length <= 1 && !startsWithMuses) return null;
+
+  const turns: CommentTurn[] = [];
+  for (const seg of segments) {
+    const isMuses = /^Muses:\s*/i.test(seg);
+    const text = isMuses ? seg.replace(/^Muses:\s*/i, '').trim() : seg;
+    if (!text) continue;
+    const role: CommentTurn['role'] = isMuses ? 'muses' : 'user';
+    const prev = turns[turns.length - 1];
+    if (prev && prev.role === role && prev.text === text) continue;
+    turns.push({ role, text });
+  }
+  return turns.length > 0 ? turns : null;
+}
+
 export default function PostClient({
   post,
   index,
@@ -90,6 +121,7 @@ export default function PostClient({
   const [comments, setComments] = useState<ArticleComment[]>([]);
   const [activeComment, setActiveComment] = useState<string | null>(null);
   const [showAllComments, setShowAllComments] = useState(false);
+  const [expandedComments, setExpandedComments] = useState<Record<string, boolean>>({});
   const [wide, setWide] = useState(false);
   const [followOffset, setFollowOffset] = useState(0);
   const [peek, setPeek] = useState<CommentPeek | null>(null);
@@ -318,9 +350,24 @@ export default function PostClient({
           <ol className={styles.commentList}>
             {comments.map((comment, index) => {
               if (following && comment.id !== (activeComment ?? comments[0].id)) return null;
+              const isActive = activeComment === comment.id;
+              const turns = parseCommentTurns(comment.text);
+              const isExpanded = !!expandedComments[comment.id];
+              const previewLimit = 2;
+              const hasMoreTurns = !!turns && turns.length > previewLimit;
+              const visibleTurns = turns ? (isExpanded ? turns : turns.slice(0, previewLimit)) : null;
+
               return (
-                <li key={comment.id} ref={following ? followCardRef : undefined}>
-                  <button type="button" className={`${styles.commentButton} ${activeComment === comment.id ? styles.commentActive : ''}`} onClick={() => goToComment(comment.id)}>
+                <li
+                  key={comment.id}
+                  ref={following ? followCardRef : undefined}
+                  className={`${styles.commentItem} ${isActive ? styles.commentActive : ''}`}
+                >
+                  <button
+                    type="button"
+                    className={styles.commentHeadBtn}
+                    onClick={() => goToComment(comment.id)}
+                  >
                     <span className={styles.commentNumber}>{String(index + 1).padStart(2, '0')}</span>
                     <span
                       className={styles.commentExcerpt}
@@ -329,8 +376,50 @@ export default function PostClient({
                     >
                       {comment.excerpt}
                     </span>
-                    <span className={styles.commentText}>{comment.text}</span>
                   </button>
+
+                  {visibleTurns ? (
+                    <div className={styles.commentThread} onClick={() => goToComment(comment.id)}>
+                      {visibleTurns.map((turn, tIdx) => (
+                        <div
+                          key={tIdx}
+                          className={turn.role === 'muses' ? styles.commentTurnMuses : styles.commentTurnUser}
+                        >
+                          {turn.role === 'muses' && (
+                            <span className={styles.commentRoleMuses}>✦ Muses</span>
+                          )}
+                          <span className={styles.commentTurnBody}>{turn.text}</span>
+                        </div>
+                      ))}
+                      {hasMoreTurns && (
+                        <button
+                          type="button"
+                          className={styles.commentExpandBtn}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpandedComments((prev) => ({
+                              ...prev,
+                              [comment.id]: !prev[comment.id],
+                            }));
+                          }}
+                        >
+                          {isExpanded
+                            ? (language === 'zh' ? '收起对话' : 'Show less')
+                            : (language === 'zh'
+                              ? `展开其余 ${turns.length - previewLimit} 条对话`
+                              : `Show ${turns.length - previewLimit} more`)}
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.commentSingleBtn}
+                      onClick={() => goToComment(comment.id)}
+                    >
+                      <span className={styles.commentText}>{comment.text}</span>
+                    </button>
+                  )}
                 </li>
               );
             })}
