@@ -35,9 +35,9 @@
 
 /* ---- Page shell ---- */
 .page {
-  /* 文字、边框、浮层都用 rgba(var(--ink), a)：黑夜是白色，白天是暖黑 */
-  --ink: 255, 255, 255;
-  --shade: 0, 0, 0;
+  /* 文字、边框、浮层都用 rgba(var(--ink), a)：与 globals.css 保持一致，默认白天暖黑，仅 data-theme='dark' 时切为白色 */
+  --ink: 28, 25, 23;
+  --shade: 120, 100, 80;
   position: relative;
   height: calc(100vh - 85px);
   width: 100vw;
@@ -51,9 +51,9 @@
   opacity: 1;
 }
 
-:global(html[data-theme='light']) .page {
-  --ink: 28, 25, 23;
-  --shade: 120, 100, 80;
+:global(html[data-theme='dark']) .page {
+  --ink: 255, 255, 255;
+  --shade: 0, 0, 0;
 }
 
 /* ---- Solid dark background (matches site theme) ---- */
@@ -288,14 +288,14 @@
 .linkPrimary {
   display: inline-flex; align-items: center; gap: 0.25rem;
   font-size: 0.8125rem; color: rgb(var(--ink)); text-decoration: none; font-weight: 500;
-  padding: 0.4rem 1rem; background: rgba(var(--ink), 0.12);
-  border: 1px solid rgba(var(--ink), 0.18); border-radius: 6px; transition: background 0.2s ease;
+  padding: 0.4rem 1rem; background: rgba(var(--ink), 0.05);
+  border: 1px solid rgba(var(--ink), 0.16); border-radius: 6px; transition: background 0.2s ease;
 }
-.linkPrimary:hover { background: rgba(var(--ink), 0.22); color: rgb(var(--ink)); text-decoration: none; }
+.linkPrimary:hover { background: rgba(var(--ink), 0.1); color: rgb(var(--ink)); text-decoration: none; }
 
-/* 白天：深色在浅底上显得更重，按钮底色减半 */
-:global(html[data-theme='light']) .linkPrimary { background: rgba(var(--ink), 0.05); border-color: rgba(var(--ink), 0.16); }
-:global(html[data-theme='light']) .linkPrimary:hover { background: rgba(var(--ink), 0.1); }
+/* 黑夜：浅色在深底上需要更高不透明度 */
+:global(html[data-theme='dark']) .linkPrimary { background: rgba(var(--ink), 0.12); border-color: rgba(var(--ink), 0.18); }
+:global(html[data-theme='dark']) .linkPrimary:hover { background: rgba(var(--ink), 0.22); }
 
 .linkGhost {
   display: inline-flex; align-items: center; gap: 0.25rem;
@@ -525,17 +525,17 @@
   width: 100%;
   aspect-ratio: 16 / 8.4;
   overflow: hidden;
-  border: 1px solid rgba(var(--ink), 0.1);
+  border: 1px solid rgba(28, 25, 23, 0.12);
   border-radius: 10px;
   background:
     linear-gradient(180deg, rgba(var(--ink), 0.04), rgba(var(--ink), 0.01)),
     #050505;
-  box-shadow: 0 24px 80px rgba(var(--shade), 0.35);
+  box-shadow: 0 12px 40px rgba(120, 100, 80, 0.12);
 }
 
-:global(html[data-theme='light']) .demoFrameShell {
-  border-color: rgba(28, 25, 23, 0.12);
-  box-shadow: 0 12px 40px rgba(120, 100, 80, 0.12);
+:global(html[data-theme='dark']) .demoFrameShell {
+  border-color: rgba(var(--ink), 0.1);
+  box-shadow: 0 24px 80px rgba(var(--shade), 0.35);
 }
 
 /* iframe skeleton + fade-in on load */
