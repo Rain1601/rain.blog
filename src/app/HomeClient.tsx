@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/components/Layout';
 import { INTRO } from '@/content/intro';
+import LatestCarousel from './LatestCarousel';
 import styles from './home.module.css';
 
 export interface HomeItem {
@@ -38,11 +39,15 @@ const PROFILE = {
 /** 首页每栏最多显示几条，其余通过「全部 →」进入对应页面 */
 const PER_COLUMN = 5;
 
+/** 顶部「最新」轮播最多几条 */
+const FEATURED = 5;
+
 type View = 'list' | 'intro';
 
 const translations = {
   zh: {
     latest: '最新',
+    goTo: (n: number) => `第 ${n} 条`,
     article: '文章',
     note: '随笔',
     video: '视频',
@@ -60,6 +65,7 @@ const translations = {
   },
   en: {
     latest: 'Latest',
+    goTo: (n: number) => `Item ${n}`,
     article: 'Articles',
     note: 'Notes',
     video: 'Video',
@@ -143,13 +149,12 @@ export default function HomeClient({ items: sourceItems }: { items: HomeItem[] }
   const introBtnRef = useRef<HTMLButtonElement>(null);
   const firstRender = useRef(true);
 
-  // 最新一篇单独放在顶部，两栏里不再重复
-  const latest = items[0];
-  const rest = items.slice(1);
-  const articles = rest.filter((i) => i.kind === 'article');
-  const notes = rest.filter((i) => i.kind === 'note');
-  const totalArticles = items.filter((i) => i.kind === 'article').length;
-  const totalNotes = items.filter((i) => i.kind === 'note').length;
+  // 顶部轮播最新的几条；两栏是完整索引，所以不排除轮播里的条目
+  const featured = items.slice(0, FEATURED);
+  const articles = items.filter((i) => i.kind === 'article');
+  const notes = items.filter((i) => i.kind === 'note');
+  const totalArticles = articles.length;
+  const totalNotes = notes.length;
 
   // 切换视图后把焦点放到对应按钮上（键盘用户不会丢失位置）；Esc 从介绍返回列表
   useEffect(() => {
@@ -213,21 +218,7 @@ export default function HomeClient({ items: sourceItems }: { items: HomeItem[] }
         {/* 写作索引：最新一篇 + 文章 / 随笔两栏 */}
         <section className={`${styles.view} ${styles.listView}`} inert={view !== 'list'} aria-hidden={view !== 'list'}>
           <div className={styles.scroll}>
-            {latest && (
-              <Link href={latest.href} className={styles.latest}>
-                <span className={styles.latestMeta}>
-                  <span className={styles.latestBadge}>{t.latest}</span>
-                  <span className={latest.kind === 'note' ? styles.kindNote : styles.kindArticle}>
-                    {latest.kind === 'note' ? t.note : t.article}
-                  </span>
-                  <span>{dotDate(latest.date)}</span>
-                  {latest.hasVideo && <span>{t.video}</span>}
-                </span>
-                <span className={styles.latestTitle}>{latest.title}</span>
-                {latest.excerpt && <span className={styles.latestExcerpt}>{latest.excerpt}</span>}
-                <span className={styles.latestRead}>{t.read} →</span>
-              </Link>
-            )}
+            <LatestCarousel items={featured} labels={t} active={view === 'list'} dotDate={dotDate} />
 
             <div className={styles.columns}>
               <Column

@@ -1,0 +1,140 @@
+/* 首页「最新」轮播 */
+.carousel {
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-medium);
+}
+
+/* 所有条目叠在同一个格子里：高度取最高的那条，换条时整块位置不动 */
+.stage {
+  display: grid;
+  overflow: hidden;
+}
+
+.slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-bottom: var(--spacing-md);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+.slide:hover { text-decoration: none; }
+
+/* 像往上滚动：已看过的在上面，还没到的在下面 */
+.current { transform: translateY(0); opacity: 1; }
+.before { transform: translateY(-40%); opacity: 0; }
+.after { transform: translateY(40%); opacity: 0; }
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--accent-primary);
+  border: 1px solid var(--accent-primary);
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  line-height: 1.6;
+}
+
+.kindArticle { color: var(--text-tertiary); }
+.kindNote { color: var(--accent-primary); }
+
+.title {
+  font-size: 1.625rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 0.15s ease;
+}
+.slide:hover .title { color: var(--accent-primary); }
+
+.excerpt {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--text-tertiary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 640px;
+}
+
+.read {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+.slide:hover .read { color: var(--accent-primary); }
+
+/* ---- 分段进度条 ---- */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.segments {
+  display: flex;
+  gap: 0.375rem;
+  flex: 0 1 220px;
+}
+
+.segment {
+  flex: 1;
+  /* 点击区域比线条高，方便点 */
+  padding: 0.5rem 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.track {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border-medium);
+  overflow: hidden;
+}
+.segment:hover .track { background: var(--text-muted); }
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--accent-primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.fillDone { transform: scaleX(1); background: var(--text-tertiary); }
+/* 不自动轮播时，当前这段直接显示成满的强调色 */
+.segment[aria-current='true'] .fillDone { background: var(--accent-primary); }
+.fillRun { animation: progress linear forwards; }
+.paused .fillRun { animation-play-state: paused; }
+
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.counter {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 768px) {
+  .title { font-size: 1.375rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide { transition: none; }
+}
