@@ -22,8 +22,7 @@
 }
 .slide:hover { text-decoration: none; }
 
-/* 位置由行内 transform 决定；滚轮滚动时跟手（不要过渡），停下吸附时再用过渡 */
-.scrolling .slide { transition: none; }
+/* 位置由行内 transform 决定（首尾相接的列表，每次移动一整条） */
 
 .meta {
   display: flex;
